@@ -26,7 +26,14 @@ public class Monitor {
     private int port;
     // private ILogger log; Add once log system is in place
 
-    public Monitor(int timeoutThreshold, int port) {
+    private static Monitor instance = null;
+    public static Monitor getInstance() {
+        if (instance == null) {
+            instance = new Monitor(15_000,9000);
+        }
+        return instance;
+    }
+    private Monitor(int timeoutThreshold, int port) {
         this.lastHeartbeat = new HashMap<>();
         this.servers = new HashMap<>();
         this.timeoutThreshold = timeoutThreshold;
@@ -83,6 +90,7 @@ public class Monitor {
                         } else {
                             out.write(serializer.serialize(new Message("NO_CURRENT_PRIMARY", 0, "")));
                         }
+                        break;
                     default:
                         System.out.println("Unknown monitor message type " + message.getType());
                         break;
@@ -188,5 +196,9 @@ public class Monitor {
         // connected to the primary that the primary has failed and that rediscovery is
         // needed. How does it do this? The only place where the active connections were
         // known was the (now inactive) primary.
+    }
+
+    public int getPort() {
+        return port;
     }
 }

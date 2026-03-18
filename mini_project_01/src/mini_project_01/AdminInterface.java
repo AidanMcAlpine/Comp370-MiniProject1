@@ -4,13 +4,6 @@ import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.awt.event.*;
-import java.io.*;
-import java.net.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.*;
 
 /**
@@ -53,7 +46,6 @@ public class AdminInterface extends JFrame {
     private Client client;
     private String monitorHost;
     private int    monitorPort;
-    private final JsonMessageSerializer serializer = new JsonMessageSerializer();
 
     // ── UI Components ───────────────────────────────────────────────────
     private JTextArea   logArea;

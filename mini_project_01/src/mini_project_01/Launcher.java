@@ -23,11 +23,9 @@ public class Launcher {
 
     // ── Configuration ───────────────────────────────────────────────────
     private static final String HOST = "localhost";
-    private static final int MONITOR_PORT   = 9000;
     private static final int SERVER1_PORT   = 9001;
     private static final int SERVER2_PORT   = 9002;
     private static final int SERVER3_PORT   = 9003;
-    private static final int HEARTBEAT_TIMEOUT_MS = 15000; // 15 seconds
 
     public static void main(String[] args) {
         System.out.println("╔══════════════════════════════════════════════════╗");
@@ -38,8 +36,8 @@ public class Launcher {
 
         try {
             // ── Step 1: Start the Monitor ───────────────────────────────
-            System.out.println("[MAIN] Starting Monitor on port " + MONITOR_PORT + "...");
-            Monitor monitor = new Monitor(HEARTBEAT_TIMEOUT_MS, MONITOR_PORT);
+            Monitor monitor = Monitor.getInstance();
+            System.out.println("[MAIN] Starting Monitor on port " + monitor.getPort() + "...");
             monitor.start();
             System.out.println("[MAIN] Monitor started successfully.");
             Thread.sleep(1000); // Give it a moment to bind
@@ -57,7 +55,7 @@ public class Launcher {
 
             // ── Step 3: Start Server 1 as Primary ───────────────────────
             System.out.println("[MAIN] Starting Server 1 (Primary) on port " + SERVER1_PORT + "...");
-            PrimaryServer server1 = new PrimaryServer(1, SERVER1_PORT, HOST, MONITOR_PORT);
+            PrimaryServer server1 = new PrimaryServer(1, SERVER1_PORT, HOST, monitor.getPort());
             Thread s1Thread = new Thread(() -> {
                 try {
                     server1.start();
@@ -71,7 +69,7 @@ public class Launcher {
 
             // ── Step 4: Start Server 2 as Backup ────────────────────────
             System.out.println("[MAIN] Starting Server 2 (Backup) on port " + SERVER2_PORT + "...");
-            BackupServer server2 = new BackupServer(2, SERVER2_PORT, HOST, MONITOR_PORT);
+            BackupServer server2 = new BackupServer(2, SERVER2_PORT, HOST, monitor.getPort());
             Thread s2Thread = new Thread(() -> {
                 try {
                     server2.start();
@@ -85,7 +83,7 @@ public class Launcher {
 
             // ── Step 5: Start Server 3 as Backup ────────────────────────
             System.out.println("[MAIN] Starting Server 3 (Backup) on port " + SERVER3_PORT + "...");
-            BackupServer server3 = new BackupServer(3, SERVER3_PORT, HOST, MONITOR_PORT);
+            BackupServer server3 = new BackupServer(3, SERVER3_PORT, HOST, monitor.getPort());
             Thread s3Thread = new Thread(() -> {
                 try {
                     server3.start();
@@ -99,7 +97,7 @@ public class Launcher {
 
             System.out.println();
             System.out.println("[MAIN] All components started!");
-            System.out.println("[MAIN] Monitor: " + HOST + ":" + MONITOR_PORT);
+            System.out.println("[MAIN] Monitor: " + HOST + ":" + monitor.getPort());
             System.out.println("[MAIN] Server 1 (Primary): " + HOST + ":" + SERVER1_PORT);
             System.out.println("[MAIN] Server 2 (Backup):   " + HOST + ":" + SERVER2_PORT);
             System.out.println("[MAIN] Server 3 (Backup):   " + HOST + ":" + SERVER3_PORT);
@@ -108,7 +106,7 @@ public class Launcher {
             // ── Step 6: Launch Admin GUI ────────────────────────────────
             System.out.println("[MAIN] Launching Admin Dashboard...");
             javax.swing.SwingUtilities.invokeLater(() -> {
-                AdminInterface admin = new AdminInterface(HOST, MONITOR_PORT);
+                AdminInterface admin = new AdminInterface(HOST, monitor.getPort());
                 admin.setVisible(true);
             });
 
@@ -156,7 +154,7 @@ public class Launcher {
                         checkPort("Server 1", SERVER1_PORT);
                         checkPort("Server 2", SERVER2_PORT);
                         checkPort("Server 3", SERVER3_PORT);
-                        checkPort("Monitor",  MONITOR_PORT);
+                        checkPort("Monitor",  monitor.getPort());
                         break;
 
                     case "quit":
